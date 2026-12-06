@@ -129,6 +129,17 @@ kbd {
 
 .nav-items { display: grid; }
 
+/* Mind and Hearing: below a rule, smaller and unnumbered. */
+.nav-group:not(.nav-group-minor) + .nav-group-minor {
+  margin-top: var(--space-24);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.nav-group-minor + .nav-group-minor { margin-top: 0; }
+.nav-group-minor summary { padding-block: var(--space-8); font-weight: 400; }
+.nav-group-minor .nav-item { padding-block: var(--space-4); font-size: 13px; }
+
 .nav-item {
   display: flex;
   gap: var(--space-8);

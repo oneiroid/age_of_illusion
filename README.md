@@ -50,7 +50,9 @@ Open `index.html` directly in a browser, or serve the folder:
 python3 -m http.server 8321
 ```
 
-Keys: `←` `→` or `1`–`9` switch, `F` fullscreen. The URL hash (`#lilac-chaser` etc.) selects an illusion.
+Keys: `←` `→` step through the current section, `1`–`9` pick a visual illusion, `F` fullscreen. The URL hash (`#lilac-chaser` etc.) selects an illusion.
+
+Visual illusions are the main part of the app: numbered and open in the sidebar. Разум and Слух sit below them in smaller type, unnumbered.
 
 The EN / RU switcher in the sidebar sets the language of the interface and the visual illusions, and remembers the choice. The first visit follows the browser language. Switching restarts the current visual illusion and resets its controls. Разум demos are Russian only and keep running.
 
@@ -66,4 +68,4 @@ The EN / RU switcher in the sidebar sets the language of the interface and the v
   `principle.test.js` (Твой принцип: case pairs, rule fitting, challenges). Oracle checks: `oracle.test.js` (assertions), `oracle-bench.js` (simulated players),
   `oracle-real.js` (real people; needs the converted data of Guseva et al. 2023, [osf.io/z8rjx](https://osf.io/z8rjx/), CC BY 4.0).
   The model's population prior was fitted on even-numbered participants; `oracle-real.js` scores odd ones.
-- `js/app.js` — collapsible section navigation and panel; script order in `index.html` sets the order within a section
+- `js/app.js` — section navigation (Visual first; Разум and Слух secondary) and panel; script order in `index.html` sets the order within a section
