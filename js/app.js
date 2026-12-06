@@ -7,7 +7,8 @@
   const nav = $('nav');
   const list = window.ILLUSIONS;
 
-  // Collapsible nav groups; the default section starts open.
+  // Collapsible nav groups; the default section starts open and is the only one numbered.
+  // The others sit below it in smaller type, and arrow keys stay inside the current section.
   const DEFAULT_SECTION = 'visual';
   const SECTIONS = { visual: ['Visual', 'Зрение'], mind: ['Разум', 'Разум'], ear: ['Слух', 'Слух'] };
   const LANG_KEY = 'lang';
@@ -32,11 +33,15 @@
     const count = list.filter(il => sectionOf(il) === key).length;
     const items = h('div', { className: 'nav-items' });
     sectionNames[key] = h('span');
-    nav.append(h('details', { className: 'nav-group', open: key === DEFAULT_SECTION },
+    const minor = key !== DEFAULT_SECTION;
+    nav.append(h('details', { className: minor ? 'nav-group nav-group-minor' : 'nav-group', open: !minor },
       h('summary', { className: 'stamp' }, sectionNames[key], h('span', { className: 'nav-count' }, count)),
       items));
     return groups[key] = items;
   }
+
+  const sectionList = key => list.map((il, i) => i).filter(i => sectionOf(list[i]) === key);
+  const mainList = sectionList(DEFAULT_SECTION);
 
   const buttons = list.map((il, i) => {
     const b = h('button', { type: 'button', className: 'nav-item', onclick: () => show(i) });
@@ -63,7 +68,10 @@
     $('keys-switch').textContent = tr('switch', 'выбор');
     nav.setAttribute('aria-label', tr('Illusions', 'Иллюзии'));
     for (const key in sectionNames) sectionNames[key].textContent = tr(...SECTIONS[key]);
-    buttons.forEach((b, i) => { b.innerHTML = `<span>${i + 1}</span>${textOf(list[i]).title}`; });
+    buttons.forEach((b, i) => {
+      const n = mainList.indexOf(i);
+      b.innerHTML = (n < 0 ? '' : `<span>${n + 1}</span>`) + textOf(list[i]).title;
+    });
     langButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === window.LANG)));
     if (current >= 0) setDocumentTitle();
   }
@@ -85,7 +93,6 @@
   }
 
   function show(i) {
-    i = (i + list.length) % list.length;
     if (i === current) return;
     if (cleanup) cleanup();
     stage.replaceChildren();
@@ -94,7 +101,8 @@
 
     const il = list[i];
     const text = textOf(il);
-    $('index').textContent = `${i + 1} / ${list.length}`;
+    const peers = sectionList(sectionOf(il));
+    $('index').textContent = `${peers.indexOf(i) + 1} / ${peers.length}`;
     $('title').textContent = text.title;
     $('credit').textContent = text.credit;
     $('howto').textContent = text.howto;
@@ -126,6 +134,13 @@
     if (location.hash.slice(1) !== il.id) history.replaceState(null, '', '#' + il.id);
   }
 
+  // Next or previous item within the current section, wrapping round.
+  function step(d) {
+    const peers = sectionList(sectionOf(list[current]));
+    const k = peers.indexOf(current);
+    show(peers[(k + d + peers.length) % peers.length]);
+  }
+
   function fromHash() {
     const i = list.findIndex(il => il.id === location.hash.slice(1));
     return i < 0 ? 0 : i;
@@ -143,9 +158,9 @@
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
     const inInput = e.target instanceof HTMLInputElement;
-    if (e.key === 'ArrowRight' && !inInput) show(current + 1);
-    else if (e.key === 'ArrowLeft' && !inInput) show(current - 1);
-    else if (/^[1-9]$/.test(e.key) && Number(e.key) <= list.length) show(Number(e.key) - 1);
+    if (e.key === 'ArrowRight' && !inInput) step(1);
+    else if (e.key === 'ArrowLeft' && !inInput) step(-1);
+    else if (/^[1-9]$/.test(e.key) && Number(e.key) <= mainList.length) show(mainList[Number(e.key) - 1]);
     else if (e.code === 'KeyF') toggleFullscreen();
   });
 
