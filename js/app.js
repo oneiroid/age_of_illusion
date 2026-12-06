@@ -10,13 +10,16 @@
   // Collapsible nav groups; the default section starts open and is the only one numbered.
   // The others sit below it in smaller type, and arrow keys stay inside the current section.
   const DEFAULT_SECTION = 'visual';
-  const SECTIONS = { visual: ['Visual', 'Зрение'], mind: ['Разум', 'Разум'], ear: ['Слух', 'Слух'] };
+  const SECTIONS = { visual: ['Visual', 'Зрение'], mind: ['Mind', 'Разум'], ear: ['Hearing', 'Слух'] };
   const LANG_KEY = 'lang';
   const LABELS = {
-    en: { howto: 'How to view', expect: 'What happens', controls: 'Controls', why: 'Why it happens' },
-    ru: { howto: 'Задание', expect: 'Что произошло', controls: 'Управление', why: 'Почему так' },
+    en: { howto: 'How to view', expect: 'What happens', why: 'Why it happens' },
+    ru: { howto: 'Задание', expect: 'Что произошло', why: 'Почему так' },
   };
-  const EAR_LABELS = { en: { howto: 'How to listen' }, ru: { howto: 'Как слушать' } };
+  const SECTION_LABELS = {
+    mind: { en: { howto: 'Task', expect: 'What happened' } },
+    ear: { en: { howto: 'How to listen' }, ru: { howto: 'Как слушать' } },
+  };
 
   let current = -1;
   let cleanup = null;
@@ -80,7 +83,7 @@
     document.title = `${textOf(list[current]).title} — ${tr('Illusions', 'Иллюзии')}`;
   }
 
-  // Illusions fixed to one language keep running, so a demo in progress survives the switch.
+  // Illusions fixed to one language keep running; the rest restart in the new language.
   function setLang(lang) {
     if (lang === window.LANG) return;
     window.LANG = lang;
@@ -109,10 +112,12 @@
     $('expect').textContent = text.expect;
     const lang = langOf(il);
     stage.lang = $('panel').lang = lang;
-    const labels = { ...LABELS[lang], ...(sectionOf(il) === 'ear' && EAR_LABELS[lang]) };
+    const labels = { ...LABELS[lang], ...SECTION_LABELS[sectionOf(il)]?.[lang] };
     for (const k in labels) $(k + '-h').textContent = labels[k];
     // Gated illusions keep the outcome hidden until the module calls reveal().
     $('expect-wrap').hidden = $('why').hidden = !!il.gated;
+    clamp('howto');
+    clamp('expect');
     $('why').open = false;
     $('why-body').replaceChildren(...text.why.map(t => {
       const p = document.createElement('p');
@@ -126,13 +131,34 @@
 
     const id = ++mountId;
     const reveal = () => {
-      if (id === mountId) $('expect-wrap').hidden = $('why').hidden = false;
+      if (id !== mountId) return;
+      $('expect-wrap').hidden = $('why').hidden = false;
+      clamp('expect');
     };
     cleanup = il.mount(stage, controls, { reveal });
     $('controls-wrap').hidden = controls.childElementCount === 0;
 
     if (location.hash.slice(1) !== il.id) history.replaceState(null, '', '#' + il.id);
   }
+
+  // Long panel text shows its first lines; More opens the rest. Measured only while visible.
+  function clamp(key) {
+    const p = $(key), more = $(key + '-more');
+    p.classList.remove('open');
+    more.hidden = !p.offsetParent || p.scrollHeight <= p.clientHeight + 1;
+    more.textContent = tr('More', 'Ещё');
+  }
+
+  for (const key of ['howto', 'expect']) {
+    $(key + '-more').addEventListener('click', () => {
+      const open = $(key).classList.toggle('open');
+      $(key + '-more').textContent = open ? tr('Less', 'Меньше') : tr('More', 'Ещё');
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    for (const key of ['howto', 'expect']) if (!$(key).classList.contains('open')) clamp(key);
+  });
 
   // Next or previous item within the current section, wrapping round.
   function step(d) {

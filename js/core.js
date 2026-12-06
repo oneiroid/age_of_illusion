@@ -4,7 +4,7 @@
    Descriptor: { id, title, credit, howto, expect, why: [paragraphs],
                  mount(stage, controls, { reveal }) -> cleanup() }
    Optional: section ('mind' | 'ear'; default is visual),
-   lang ('ru': shown in that language only; otherwise it follows the switcher),
+   lang ('ru' or 'en': shown in that language only; otherwise it follows the switcher),
    ru ({ title, credit, howto, expect, why }: overrides for the Russian UI; credit may be omitted),
    gated (true: "expect" and "why" stay hidden until the module calls reveal()). */
 window.ILLUSIONS = [];
@@ -15,6 +15,12 @@ window.LANG = 'en';
 
 function tr(en, ru) {
   return window.LANG === 'ru' ? ru : en;
+}
+
+/* Model data written in Russian with an `en` block of overrides (Mind demos):
+   the object as the current UI language should show it. */
+function loc(o) {
+  return window.LANG === 'en' && o && o.en ? { ...o, ...o.en } : o;
 }
 
 /* Fixed decimals with the UI language's separator: 0.40 / 0,40. */
@@ -55,10 +61,11 @@ function createCanvas(host, onResize) {
 function animate(fn) {
   let id, last = performance.now();
   const start = last;
+  // A frame's timestamp can precede the performance.now() taken above, so both are clamped at 0.
   function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    fn((now - start) / 1000, dt);
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+    last = Math.max(last, now);
+    fn(Math.max(0, (now - start) / 1000), dt);
     id = requestAnimationFrame(frame);
   }
   id = requestAnimationFrame(frame);
@@ -119,6 +126,48 @@ function addStatus(stage) {
     set(text) { if (text !== current) { current = text; el.textContent = text; el.hidden = !text; } },
     remove() { el.remove(); },
   };
+}
+
+/* Start screen over the stage for timed illusions: numbered steps to read before the run,
+   since nothing can be read while the eyes stay on a fixation dot. steps() is called on each
+   show, so it can follow the controls. After Start the illusion repeats until Stop, which brings
+   the screen back; Pause and Stop sit at the top of `controls` while it runs (pause: false leaves
+   out Pause). The module's loop checks gate.running and gate.paused; onStart resets its clock. */
+function addStart(stage, controls, { steps, onStart, pause = true }) {
+  const list = h('ol', { className: 'start-steps' });
+  const go = h('button', { type: 'button', className: 'wr-btn wr-btn-curtain' }, tr('Start', 'Начать'));
+  const el = h('div', { className: 'start-gate' }, list, go);
+  const pauseBtn = pause && h('button', { type: 'button', className: 'wr-btn wr-btn-quiet' });
+  const stopBtn = h('button', { type: 'button', className: 'wr-btn wr-btn-quiet' }, tr('Stop', 'Стоп'));
+  const row = h('div', { className: 'run-btns', hidden: true }, pauseBtn, stopBtn);
+  stage.appendChild(el);
+  controls.prepend(row);
+
+  const gate = { running: false, paused: false };
+  const setPaused = v => {
+    gate.paused = v;
+    if (pauseBtn) pauseBtn.textContent = v ? tr('Resume', 'Продолжить') : tr('Pause', 'Пауза');
+  };
+  gate.stop = () => {
+    gate.running = false;
+    setPaused(false);
+    row.hidden = true;
+    list.replaceChildren(...steps().map(t => h('li', null, t)));
+    el.hidden = false;
+  };
+  gate.remove = () => { el.remove(); row.remove(); };
+
+  go.addEventListener('click', () => {
+    el.hidden = true;
+    row.hidden = false;
+    setPaused(false);
+    gate.running = true;
+    onStart();
+  });
+  if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!gate.paused));
+  stopBtn.addEventListener('click', gate.stop);
+  gate.stop();
+  return gate;
 }
 
 /* Deterministic PRNG (mulberry32) so procedural textures are stable. */

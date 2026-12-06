@@ -7,9 +7,10 @@
 Exceptions in this app:
 - Canvas stimuli keep their own colours, since those colours are the experiment.
 - prefers-reduced-motion is not honoured: stage animations keep running, overriding the README "Motion" rule.
-- Illusion text (`howto`, `expect`, `why`) and the Russian Mind demos keep their factual wording.
+- Illusion text (`howto`, `expect`, `why`) and the Mind demos keep their factual wording in both languages.
 - The UI is in English and Russian, not English only. Russian copy addresses the reader as «вы», like the Mind demos.
 
 ## Translation
 - Visual illusions carry a `ru` block in the descriptor, and strings in `mount` go through `tr(en, ru)`. A new visual illusion needs both.
-- Mind demos set `lang: 'ru'` and stay Russian whatever the switcher says.
+- Mind and Hearing follow the same rule: an English descriptor with a `ru` block, and `tr(en, ru)` in `mount`.
+- Mind model data (`js/mind/*.js`: questions, cases, rules) is written in Russian with an `en` block per item; the UI reads it through `loc()`.

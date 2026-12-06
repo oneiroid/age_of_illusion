@@ -4,8 +4,8 @@ ILLUSIONS.push({
   id: 'spiral-aftereffect',
   title: 'Spiral Aftereffect',
   credit: 'Motion aftereffect — Addams 1834 (waterfall), Plateau 1850 (spiral)',
-  howto: 'Keep your eyes on the red dot while the spiral turns for 30 seconds. When it stops, keep looking at the dot. Then look at your hand or someone’s face.',
-  expect: 'The stopped pattern appears to flow in the opposite direction — shrinking where the spiral seemed to expand — while clearly staying in place. The same drift shows on whatever you look at next, for 5–15 seconds. The test pattern alternates between the frozen spiral and a stone texture.',
+  howto: 'Press Start and keep your eyes on the red dot while the spiral turns. When it stops, keep looking at the dot. Then look at your hand or someone’s face.',
+  expect: 'The stopped pattern appears to flow in the opposite direction — shrinking where the spiral seemed to expand — while clearly staying in place. The same drift shows on whatever you look at next, for several seconds. Longer adaptation gives a longer aftereffect. Stone texture test replaces the frozen spiral with a texture that never moved.',
   why: [
     'Motion is encoded by populations of direction-selective neurons (in V1 and area MT). Stationary scenes produce a balanced response across neurons tuned to opposite directions, which is read as “no motion”.',
     'Thirty seconds of expansion fatigues the neurons tuned to expansion. When the motion stops, their opposite-tuned counterparts briefly dominate, and the imbalance is read as contraction.',
@@ -14,8 +14,8 @@ ILLUSIONS.push({
   ru: {
     title: 'Спиральное последействие',
     credit: 'Последействие движения — Addams 1834 (водопад), Plateau 1850 (спираль)',
-    howto: 'Смотрите на красную точку, пока спираль вращается 30 секунд. Когда она остановится, продолжайте смотреть на точку. Затем посмотрите на свою руку или чьё-нибудь лицо.',
-    expect: 'Остановившийся узор кажется текущим в обратную сторону — сжимается там, где спираль будто расширялась, — хотя явно остаётся на месте. Тот же дрейф виден на всём, на что вы посмотрите дальше, 5–15 секунд. Тестовый узор чередуется: застывшая спираль и каменная текстура.',
+    howto: 'Нажмите «Начать» и смотрите на красную точку, пока спираль вращается. Когда она остановится, продолжайте смотреть на точку. Затем посмотрите на свою руку или чьё-нибудь лицо.',
+    expect: 'Остановившийся узор кажется текущим в обратную сторону — сжимается там, где спираль будто расширялась, — хотя явно остаётся на месте. Тот же дрейф виден на всём, на что вы посмотрите дальше, несколько секунд. Чем дольше адаптация, тем дольше последействие. «Тест на камне» заменяет застывшую спираль текстурой, которая никогда не двигалась.',
     why: [
       'Движение кодируется популяциями нейронов, избирательных к направлению (в V1 и области MT). Неподвижная сцена вызывает сбалансированный ответ нейронов, настроенных на противоположные направления, и это считывается как «движения нет».',
       'Тридцать секунд расширения утомляют нейроны, настроенные на расширение. Когда движение останавливается, ненадолго преобладают их противоположно настроенные партнёры, и этот дисбаланс считывается как сжатие.',
@@ -23,12 +23,30 @@ ILLUSIONS.push({
     ],
   },
 
-  mount(stage) {
-    const ADAPT = 30, TEST = 15;          // seconds
+  mount(stage, controls) {
+    const TEST = 10;                      // seconds
     const OMEGA = Math.PI * 0.8;          // spiral rotation, rad/s (0.4 rev/s)
+    let adapt = 10;                       // seconds; a clear aftereffect needs about this much
+    let stone = false;
 
     let size, spiral, texture;
     let elapsed = 0, angle = 0;
+
+    addSlider(controls, {
+      label: tr('Adaptation', 'Адаптация'), min: 5, max: 30, value: adapt,
+      format: v => tr(`${v} s`, `${v} с`), onInput: v => { adapt = v; },
+    });
+    addToggle(controls, { label: tr('Stone texture test', 'Тест на камне'), value: stone, onChange: v => { stone = v; } });
+
+    const gate = addStart(stage, controls, {
+      steps: () => [
+        tr(`Look at the red dot. The spiral turns for ${adapt} seconds.`, `Смотрите на красную точку. Спираль вращается ${adapt} секунд.`),
+        tr('It stops. Keep looking at the dot and watch the pattern.', 'Она останавливается. Продолжайте смотреть на точку и следите за узором.'),
+        tr('Then look at your hand.', 'Затем посмотрите на свою руку.'),
+        tr('This repeats until you press Stop.', 'Это повторяется, пока вы не нажмёте «Стоп».'),
+      ],
+      onStart: () => { elapsed = 0; },
+    });
 
     const view = createCanvas(stage, v => {
       size = Math.floor(Math.min(v.w, v.h) * 0.86);
@@ -36,17 +54,15 @@ ILLUSIONS.push({
       spiral = renderSpiral(px);
       texture = renderTexture(px);
     });
-    const status = addStatus(stage);
+    const lamp = cssVar('--lamp');
 
     const stop = animate((t, dt) => {
+      if (!gate.running || gate.paused) return;
       const { ctx, w, h } = view;
       const cx = w / 2, cy = h / 2;
       elapsed += dt;
-
-      const cycle = ADAPT + TEST;
-      const n = Math.floor(elapsed / cycle);
-      const tc = elapsed - n * cycle;
-      const adapting = tc < ADAPT;
+      const tc = elapsed % (adapt + TEST);
+      const adapting = tc < adapt;
       if (adapting) angle += OMEGA * dt;
 
       ctx.fillStyle = '#141414';
@@ -54,7 +70,7 @@ ILLUSIONS.push({
 
       ctx.save();
       ctx.translate(cx, cy);
-      if (adapting || n % 2 === 0) {
+      if (adapting || !stone) {
         ctx.rotate(angle);
         ctx.drawImage(spiral, -size / 2, -size / 2, size, size);
       } else {
@@ -72,19 +88,15 @@ ILLUSIONS.push({
       ctx.stroke();
 
       // Progress arc around the pattern
-      const frac = adapting ? tc / ADAPT : (tc - ADAPT) / TEST;
-      ctx.strokeStyle = adapting ? 'rgba(255,255,255,0.35)' : getComputedStyle(document.documentElement).getPropertyValue('--lamp');
+      const frac = adapting ? tc / adapt : (tc - adapt) / TEST;
+      ctx.strokeStyle = adapting ? 'rgba(255,255,255,0.35)' : lamp;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(cx, cy, size / 2 + 8, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
       ctx.stroke();
-
-      status.set(adapting
-        ? tr(`Adapting — keep looking at the dot · ${Math.ceil(ADAPT - tc)} s`, `Адаптация — смотрите на точку · ${Math.ceil(ADAPT - tc)} с`)
-        : tr(`Stopped — keep looking at the dot · ${Math.ceil(ADAPT + TEST - tc)} s`, `Остановка — смотрите на точку · ${Math.ceil(ADAPT + TEST - tc)} с`));
     });
 
-    return () => { stop(); status.remove(); view.destroy(); };
+    return () => { stop(); gate.remove(); view.destroy(); };
 
     // Four-armed Archimedean spiral, anti-aliased per pixel, circular.
     function renderSpiral(px) {

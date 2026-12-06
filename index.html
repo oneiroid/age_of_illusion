@@ -23,11 +23,13 @@
       </svg>
       <nav id="nav" class="nav" aria-label="Illusions"></nav>
       <div class="side-foot">
-        <div id="lang" class="lang-switch" role="group" aria-label="Language / Язык">
-          <button class="wr-btn wr-btn-quiet" type="button" data-lang="en" lang="en" aria-label="English">EN</button>
-          <button class="wr-btn wr-btn-quiet" type="button" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
+        <div class="side-btns">
+          <div id="lang" class="lang-switch" role="group" aria-label="Language / Язык">
+            <button class="side-btn" type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+            <button class="side-btn" type="button" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
+          </div>
+          <button id="fullscreen" class="side-btn" type="button"><span id="fullscreen-label"></span> <kbd>F</kbd></button>
         </div>
-        <button id="fullscreen" class="wr-btn wr-btn-quiet" type="button"><span id="fullscreen-label"></span> <kbd>F</kbd></button>
         <p class="keys"><kbd>←</kbd> <kbd>→</kbd> <span id="keys-or"></span> <kbd>1</kbd>–<kbd>9</kbd> <span id="keys-switch"></span></p>
       </div>
     </aside>
@@ -36,26 +38,28 @@
 
     <aside id="panel" class="panel">
       <p id="index" class="index wr-stamp wr-stamp-neutral"></p>
-      <h2 id="title" class="title heading wr-ghost-text"></h2>
-      <p id="credit" class="credit caption"></p>
+      <h2 id="title" class="title wr-ghost-text"></h2>
+
+      <div id="controls-wrap" class="controls-wrap" hidden>
+        <div id="controls" class="controls"></div>
+      </div>
 
       <h3 id="howto-h">How to view</h3>
-      <p id="howto"></p>
+      <p id="howto" class="clamp"></p>
+      <button id="howto-more" class="more" type="button" hidden></button>
 
       <div id="expect-wrap">
         <h3 id="expect-h">What happens</h3>
-        <p id="expect"></p>
-      </div>
-
-      <div id="controls-wrap" hidden>
-        <h3 id="controls-h">Controls</h3>
-        <div id="controls" class="controls"></div>
+        <p id="expect" class="clamp"></p>
+        <button id="expect-more" class="more" type="button" hidden></button>
       </div>
 
       <details id="why" class="why">
         <summary id="why-h">Why it happens</summary>
         <div id="why-body"></div>
       </details>
+
+      <p id="credit" class="credit caption"></p>
     </aside>
   </main>
 
@@ -72,6 +76,10 @@
   <script src="js/illusions/kinetic-depth.js"></script>
   <script src="js/illusions/one-point.js"></script>
   <script src="js/illusions/fog-lamps.js"></script>
+  <script src="js/illusions/healing-grid.js"></script>
+  <script src="js/illusions/jitter.js"></script>
+  <script src="js/illusions/afterimage-fill.js"></script>
+  <script src="js/illusions/expansion.js"></script>
   <script src="js/mind/oracle-model.js"></script>
   <script src="js/illusions/oracle.js"></script>
   <script src="js/mind/ninety-model.js"></script>
