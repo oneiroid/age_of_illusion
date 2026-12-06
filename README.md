@@ -1,6 +1,6 @@
 # Illusions
 
-Ten classic illusions plus one new design, rendered live on `<canvas>`. Vanilla HTML/CSS/JS, no build step. The only external request is Google Fonts, for the UI type.
+Ten classic illusions plus two new designs, rendered live on `<canvas>`. Vanilla HTML/CSS/JS, no build step. The only external request is Google Fonts, for the UI type.
 
 | # | Illusion | Source | Type |
 |---|----------|--------|------|
@@ -14,7 +14,8 @@ Ten classic illusions plus one new design, rendered live on `<canvas>`. Vanilla 
 | 8 | Checker Shadow | Adelson, 1995 | static; interactive: connecting bar, hide scene |
 | 9 | Double Drift | Tse & Hsieh 2006; Shapiro et al. 2010; Lisi & Cavanagh 2015 | interactive: stripe drift, path tilt (nulling measure), true paths |
 | 10 | Kinetic Depth | Wallach & O’Connell 1953; Ullman 1979 | interactive: shape, rotation speed, dots, depth cue, pause |
-| 11 | Ghost Word | new design built on reverse phi (Anstis 1970) | interactive: word, step rate, dot size, polarity flip, pause |
+| 11 | Four Dots, One Place | new design built on the frame effect (Özkan et al. 2021) | interactive: path (square / line), time per side, frame travel, frame on/off, click marks |
+| 12 | Fog Lamps | new design built on lightness scission (Anderson & Winawer 2005) | interactive: sweep speed, remove fog |
 
 ### Разум (Mind, in Russian)
 
@@ -22,10 +23,10 @@ Demos of cognition rather than vision. The outcome and explanation stay hidden u
 
 | # | Demo | Source | Type |
 |---|------|--------|------|
-| 12 | Оракул (Oracle) | Shannon 1953; Hagelbarger 1956; Aaronson; data: Guseva et al. 2023 | 200 F/J presses; a model bets on each press beforehand. Round 2 (100 presses) shows each bet after the press |
-| 13 | Девяносто процентов (Ninety percent) | Alpert & Raiffa 1969/1982; Fischhoff & Beyth 1975; Hell et al. 1988 | 5 questions: best guess + 90% range, predicted hits, then recall of each guess with the answer shown. Pool of 36 questions; unseen ones first |
-| 14 | Кто начал? (Who started it?) | new design; noise in the iterated prisoner's dilemma: Molander 1985, Wu & Axelrod 1995; Pronin, Lin & Ross 2002 | 30 rounds against tit-for-tat over a channel that turns two cooperations into defections (bot → player early, player → bot later); blame ratings from inside, then three records rated from outside, one of them the player's own |
-| 15 | Твой принцип (Your principle) | new design on cases by Foot, Thomson, Kamm; Cushman, Young & Hauser 2006; Hauser et al. 2007; Greene et al. 2009 | pick a principle, judge 10 trolley cases built as one-feature pairs; answers checked against 8 principles; a revised principle is tested on a reserve case it is predicted to get wrong (up to 3 times) |
+| 13 | Оракул (Oracle) | Shannon 1953; Hagelbarger 1956; Aaronson; data: Guseva et al. 2023 | 200 F/J presses; a model bets on each press beforehand. Round 2 (100 presses) shows each bet after the press |
+| 14 | Девяносто процентов (Ninety percent) | Alpert & Raiffa 1969/1982; Fischhoff & Beyth 1975; Hell et al. 1988 | 5 questions: best guess + 90% range, predicted hits, then recall of each guess with the answer shown. Pool of 36 questions; unseen ones first |
+| 15 | Кто начал? (Who started it?) | new design; noise in the iterated prisoner's dilemma: Molander 1985, Wu & Axelrod 1995; Pronin, Lin & Ross 2002 | 30 rounds against tit-for-tat over a channel that turns two cooperations into defections (bot → player early, player → bot later); blame ratings from inside, then three records rated from outside, one of them the player's own |
+| 16 | Твой принцип (Your principle) | new design on cases by Foot, Thomson, Kamm; Cushman, Young & Hauser 2006; Hauser et al. 2007; Greene et al. 2009 | pick a principle, judge 10 trolley cases built as one-feature pairs; answers checked against 8 principles; a revised principle is tested on a reserve case it is predicted to get wrong (up to 3 times) |
 
 ### Слух (Hearing)
 
@@ -33,11 +34,11 @@ Sound is synthesised live with Web Audio; nothing is downloaded. A click starts 
 
 | # | Illusion | Source | Type |
 |---|----------|--------|------|
-| 16 | Endless Staircase | Shepard 1964; Risset 1969 | interactive: steps or glide, direction, speed, bell width; speakers or headphones |
-| 17 | Tritone Paradox | Deutsch 1986, 1991; Deutsch, Henthorn & Dolson 2004 | 24 Shepard-tone pairs a tritone apart, up or down; result: notes heard as higher on a circle, peak and consistency. Earlier results kept on the device (localStorage `tritone-log`) |
-| 18 | Melody in the Noise | Cramer & Huggins 1958; Durlach 1963; Milne et al. 2021 | interactive: tunes, keys, band width, same noise in both ears; headphones only |
-| 19 | Octave Illusion | Deutsch 1974; Deutsch & Roll 1976 | headphones only; what do you hear, before and after the channels are swapped; then what each ear gets, swap, tone length |
-| 20 | Speech to Song | Deutsch 1995; Deutsch, Henthorn & Lapidis 2011; Tierney et al. 2013 | records one phrase from the microphone (stays in the tab); speech–song rating before and after ten repetitions; shift each repeat, pause length |
+| 17 | Endless Staircase | Shepard 1964; Risset 1969 | interactive: steps or glide, direction, speed, bell width; speakers or headphones |
+| 18 | Tritone Paradox | Deutsch 1986, 1991; Deutsch, Henthorn & Dolson 2004 | 24 Shepard-tone pairs a tritone apart, up or down; result: notes heard as higher on a circle, peak and consistency. Earlier results kept on the device (localStorage `tritone-log`) |
+| 19 | Melody in the Noise | Cramer & Huggins 1958; Durlach 1963; Milne et al. 2021 | interactive: tunes, keys, band width, same noise in both ears; headphones only |
+| 20 | Octave Illusion | Deutsch 1974; Deutsch & Roll 1976 | headphones only; what do you hear, before and after the channels are swapped; then what each ear gets, swap, tone length |
+| 21 | Speech to Song | Deutsch 1995; Deutsch, Henthorn & Lapidis 2011; Tierney et al. 2013 | records one phrase from the microphone (stays in the tab); speech–song rating before and after ten repetitions; shift each repeat, pause length |
 
 See also [`twophase/`](twophase/): a simulation of the DeF Two-Phase Law.
 
