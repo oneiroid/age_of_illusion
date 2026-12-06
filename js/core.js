@@ -98,21 +98,6 @@ function addToggle(parent, { label, value, onChange }) {
   return input;
 }
 
-/* Labelled text input appended to `parent`. */
-function addText(parent, { label, value, maxLength = 40, onInput }) {
-  const wrap = document.createElement('div');
-  wrap.className = 'control';
-  const id = 'ctl-' + Math.random().toString(36).slice(2, 8);
-  wrap.innerHTML =
-    `<label for="${id}"><span>${label}</span></label>` +
-    `<input id="${id}" type="text" maxlength="${maxLength}" spellcheck="false" autocomplete="off">`;
-  const input = wrap.querySelector('input');
-  input.value = value;
-  input.addEventListener('input', () => onInput(input.value));
-  parent.appendChild(wrap);
-  return input;
-}
-
 /* Button appended to `parent`. */
 function addButton(parent, { label, onClick }) {
   const b = document.createElement('button');
